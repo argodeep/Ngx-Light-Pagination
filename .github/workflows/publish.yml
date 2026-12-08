@@ -6,7 +6,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write # npm trusted publishing: no token or one-time code needed
 
 jobs:
   publish:
@@ -29,3 +28,5 @@ jobs:
       - run: npm run build:lib
       - run: npm publish
         working-directory: dist/ngx-light-pagination
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
