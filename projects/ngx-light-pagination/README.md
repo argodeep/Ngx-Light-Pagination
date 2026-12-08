@@ -1,4 +1,6 @@
-# Ngx Light Pagination - by Arghyadeep &middot; [![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/argodeep/Ngx-Light-Pagination/blob/master/LICENSE.md) [![npm version](https://img.shields.io/badge/npm-v2.0.0-blue)](https://www.npmjs.com/package/ngx-light-pagination)
+# Ngx Light Pagination
+
+[![npm version](https://img.shields.io/npm/v/ngx-light-pagination)](https://www.npmjs.com/package/ngx-light-pagination) [![CI](https://github.com/argodeep/Ngx-Light-Pagination/actions/workflows/ci.yml/badge.svg)](https://github.com/argodeep/Ngx-Light-Pagination/actions/workflows/ci.yml) [![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/argodeep/Ngx-Light-Pagination/blob/master/LICENSE.md)
 
 A lightweight, themeable pagination component for Angular, with no dependencies beyond Angular itself.
 
@@ -92,6 +94,10 @@ ngx-light-pagination {
 - The controls are now `<button>` elements inside a `<nav>`. Update any custom CSS or tests that target the old `div`s.
 - `paginationData.paginationLength` is no longer written.
 - Selecting the current page no longer emits `onPageChange`.
+
+## Changelog
+
+See [CHANGELOG.md](https://github.com/argodeep/Ngx-Light-Pagination/blob/master/CHANGELOG.md).
 
 ## Further help
 

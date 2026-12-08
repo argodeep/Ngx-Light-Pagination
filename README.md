@@ -1,6 +1,6 @@
-# Ngx Light Pagination - by Arghyadeep 
+# Ngx Light Pagination
 
-&middot; [![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/argodeep/Ngx-Light-Pagination/blob/master/LICENSE) [![npm version](https://img.shields.io/badge/npm-v2.0.0-blue)](https://www.npmjs.com/package/ngx-light-pagination)
+[![npm version](https://img.shields.io/npm/v/ngx-light-pagination)](https://www.npmjs.com/package/ngx-light-pagination) [![CI](https://github.com/argodeep/Ngx-Light-Pagination/actions/workflows/ci.yml/badge.svg)](https://github.com/argodeep/Ngx-Light-Pagination/actions/workflows/ci.yml) [![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/argodeep/Ngx-Light-Pagination/blob/master/LICENSE.md)
 
 A lightweight, themeable pagination component for Angular, with no dependencies beyond Angular itself.
 
@@ -104,8 +104,13 @@ npm install
 npm start        # demo app
 npm test         # library unit tests
 npm run build    # library into dist/, demo into docs/
-cd dist/ngx-light-pagination && npm publish
 ```
+
+To release, update the version in `projects/ngx-light-pagination/package.json` and `CHANGELOG.md`, merge to `master`, then publish a GitHub release tagged `v<version>`. The publish workflow sends it to npm.
+
+## Changelog
+
+See [CHANGELOG.md](https://github.com/argodeep/Ngx-Light-Pagination/blob/master/CHANGELOG.md).
 
 ## Further help
 
