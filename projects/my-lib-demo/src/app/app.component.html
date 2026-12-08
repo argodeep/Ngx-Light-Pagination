@@ -1,16 +1,31 @@
 <div style="display: flex; justify-content: center">
-        <img src="assets/icon.png" height="128px">
+        <img src="assets/icon.png" height="128" alt="">
 </div>
 <h3>Ngx Light Pagination Demo</h3>
 <h5><span style="background-color: yellow">Less than 15 kb, No Dependencies</span></h5>
 <p>Total Item: <input type="number" min="1" [(ngModel)]="paginationMeta.totalItem" (input)="logicHandler()"></p>
 <p>Per Page Item: <input type="number" min="1" [max]="paginationMeta.totalItem" [(ngModel)]="paginationMeta.perPageItem"
                 (input)="logicHandler()"></p>
-<p>Total Page: {{paginationMeta.totalPage == 'Infinity' ? 'N/A' : paginationMeta.totalPage}}</p>
-<p>Current Page: {{paginationMeta.currentPage == 'Infinity' ? 'N/A' : paginationMeta.currentPage}}</p>
-<ngx-light-pagination [color]="themeColor" [paginationData]="paginationMeta" (onPageChange)="paginationEvents($event)"></ngx-light-pagination>
-<p>Pagination Event Type: <span>{{paginationEvent.type? paginationEvent.type : 'N/A'}}</span></p>
-<p>Pagination Event Data: <span>{{paginationEvent.data? paginationEvent.data : 'N/A'}}</span></p>
+<p>Total Page: {{paginationMeta.totalPage || 'N/A'}}</p>
+<p>Current Page: {{paginationMeta.currentPage}}</p>
+<ngx-light-pagination
+        [color]="themeColor"
+        [paginationData]="paginationMeta"
+        [maxVisiblePages]="maxVisiblePages"
+        [showFirstLast]="showFirstLast"
+        [showSummary]="showSummary"
+        [pageSizeOptions]="pageSizeOptions"
+        [disabled]="disabled"
+        (onPageChange)="paginationEvents($event)"
+        (onPageSizeChange)="logicHandler()"></ngx-light-pagination>
+<p>Pagination Event Type: <span>{{paginationEvent?.type ?? 'N/A'}}</span></p>
+<p>Pagination Event Data: <span>{{paginationEvent?.data ?? 'N/A'}}</span></p>
+<p>Visible Pages: <input type="number" min="1" max="9" [(ngModel)]="maxVisiblePages"></p>
+<p>
+        <label><input type="checkbox" [(ngModel)]="showFirstLast"> First/Last</label>
+        <label><input type="checkbox" [(ngModel)]="showSummary"> Summary</label>
+        <label><input type="checkbox" [(ngModel)]="disabled"> Disabled</label>
+</p>
 <br>
 <p>Theme Color: <input type="text" placeholder="use #AA00FF format" [(ngModel)]="themeColor" maxlength="7"></p>
 <p><a href="https://www.color-hex.com/" target="_blank">Choose Color From Here</a></p>
