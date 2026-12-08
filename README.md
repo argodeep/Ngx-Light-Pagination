@@ -1,21 +1,25 @@
 # Ngx Light Pagination - by Arghyadeep 
 
-&middot; [![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/argodeep/Ngx-Light-Pagination/blob/master/LICENSE) [![npm version](https://img.shields.io/badge/npm-v1.0.9-blue)](https://www.npmjs.com/package/ngx-light-pagination)
+&middot; [![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/argodeep/Ngx-Light-Pagination/blob/master/LICENSE) [![npm version](https://img.shields.io/badge/npm-v2.0.0-blue)](https://www.npmjs.com/package/ngx-light-pagination)
 
-This is a light weight pagination library built for angular 2+ versions. Less than 15 kb, No Dependencies. This library was generated with [Angular CLI](https://github.com/angular/angular-cli) version 8.2.11. Most likely it will work with angular 5, 6, 7, 8. Please [open an issue](https://github.com/argodeep/Ngx-Light-Pagination/issues/new/choose) if you face any bug.
+A lightweight, themeable pagination component for Angular, with no dependencies beyond Angular itself.
+
+## Compatibility
+
+| ngx-light-pagination | Angular |
+| -------------------- | ------- |
+| 2.x                  | 22      |
+| 1.x                  | 8       |
 
 ## Features
 
-- Light weight **only 12.8kb**.
-- **No Major Dependencies** expect angular browser, core & tslib.
-- Supports **prev, next and select page events**.
-- Neat & Clean UI.
-- 5 points pagination.
-- **Fast loading**.
-- Intelligent multi color sensing.
-- **Dark & Light color theme** supported.
-- Custom Style Support will be added soon [Coming Soon]
-- 2 More design will be added soon [Coming Soon]
+- Previous, next and page select events.
+- Shows up to five pages around the current one, or as many as you choose.
+- Optional first/last buttons, item range summary and page size dropdown.
+- Restyle with CSS custom properties.
+- Black or white contrast color chosen automatically from your theme color.
+- Standalone component, with an `NgModule` for module-based apps.
+- Keyboard and screen reader friendly.
 
 ## Demo
 
@@ -25,24 +29,83 @@ This is a light weight pagination library built for angular 2+ versions. Less th
 
 ## Install
 
-1. For Installation `npm install --save ngx-light-pagination`.
-2. Import ngx light pagination module `import { NgxLightPaginationModule } from 'ngx-light-pagination';` and then `imports: [... NgxLightPaginationModule ]`.
-3. Ngx light pagination supports two property binding `[color]` and `[paginationData]`. 
-4. You can pass your brand's website/application color `[color]="themeColor"` or `color="#ff0000"`.
-5. To pass the pagination data you need to use this binding `[paginationData]="paginationMeta"`.
-6. `paginationMeta` should have `perPageItem: number; totalItem: number; currentPage: number; totalPage: number`.
-7. Example of `paginationMeta` looks like.
-    `this.paginationMeta = {`
-    `perPageItem: 5,`
-   `totalItem: 50,`
-   `currentPage: 3,`
-    `totalPage: 10}`
-8. Ngx light pagination supports 3 event types - Next page, Previous Page, Any Selected Page. To use the event binding see this part `(onPageChange)="paginationEvents($event)"`. 
-9. Emitted event returns an object with Type & Data. Example: Type: 'Previous Page' & Data: 1. Here 1 is the previous page number where user want to go.
-8. Complete HTML template example to use for pagination. `<ngx-light-pagination [color]="themeColor" [paginationData]="paginationMeta" (onPageChange)="paginationEvents($event)"></ngx-light-pagination>`.
+```sh
+npm install ngx-light-pagination
+```
 
+## Usage
 
-**Note:** You can change the variable names as you wish.
+```ts
+import { Component } from '@angular/core';
+import { NgxLightPaginationComponent, Pagination, PaginationEvent } from 'ngx-light-pagination';
+
+@Component({
+  selector: 'app-list',
+  imports: [NgxLightPaginationComponent],
+  template: `
+    <ngx-light-pagination
+      color="#260F4A"
+      [paginationData]="paginationMeta"
+      (onPageChange)="paginationEvents($event)"
+    />
+  `,
+})
+export class ListComponent {
+  paginationMeta: Pagination = { perPageItem: 5, totalItem: 50, currentPage: 3 };
+
+  paginationEvents(event: PaginationEvent) {
+    // e.g. { type: 'Next Page', data: 4 }
+  }
+}
+```
+
+Module-based apps can add `NgxLightPaginationModule` to `imports` instead.
+
+## API
+
+| Binding          | Description                                                                        |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| `color`          | Theme color as `#rgb` or `#rrggbb`. Defaults to black.                             |
+| `paginationData` | `{ perPageItem, totalItem, currentPage }`. The component updates `currentPage`.    |
+| `onPageChange`   | Emits `{ type, data }`: `'First Page'`, `'Previous Page'`, `'Next Page'`, `'Last Page'` or `'Page Select'`, plus the page number. |
+| `maxVisiblePages` | Page numbers shown at once. Defaults to 5. |
+| `showFirstLast`  | Adds first and last page buttons. |
+| `showSummary`    | Shows the item range, e.g. `11–15 of 50`. |
+| `pageSizeOptions` | Adds an items per page dropdown, e.g. `[10, 20, 50]`. |
+| `onPageSizeChange` | Emits the new page size. The component sets `perPageItem` and returns to page 1; `onPageChange` does not fire, so reload your data here too. |
+| `disabled`       | Blocks all controls, e.g. while loading. |
+
+The page count is calculated from `totalItem` and `perPageItem`, so `totalPage` is optional.
+
+## Styling
+
+```css
+ngx-light-pagination {
+  --nlp-size: 32px;
+  --nlp-radius: 50%;
+  --nlp-font-size: 13px;
+  --nlp-font-family: system-ui, sans-serif;
+}
+```
+
+## Upgrading from 1.x
+
+- Angular 22 is required. Stay on `ngx-light-pagination@1` for older versions.
+- The controls are now `<button>` elements inside a `<nav>`. Update any custom CSS or tests that target the old `div`s.
+- `paginationData.paginationLength` is no longer written.
+- Selecting the current page no longer emits `onPageChange`.
+
+## Development
+
+Requires Node 22.22.3+, 24.15+ or 26+.
+
+```sh
+npm install
+npm start        # demo app
+npm test         # library unit tests
+npm run build    # library into dist/, demo into docs/
+cd dist/ngx-light-pagination && npm publish
+```
 
 ## Further help
 

@@ -1,198 +1,125 @@
-import { Component, OnInit, Input, Output, EventEmitter, ElementRef, KeyValueDiffers, SimpleChanges } from '@angular/core';
-import { Pagination } from './pagination.model';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DoCheck,
+  EventEmitter,
+  Input,
+  Output,
+  booleanAttribute,
+  numberAttribute,
+} from '@angular/core';
+import { Pagination, PaginationEvent } from './pagination.model';
+import {
+  clampPage,
+  getContrastColor,
+  getTotalPages,
+  getVisiblePages,
+  isHexColor,
+} from './pagination.utils';
 
 @Component({
   selector: 'ngx-light-pagination',
   templateUrl: './ngx-light-pagination.component.html',
-  styleUrls: ['./ngx-light-pagination.component.scss']
+  styleUrl: './ngx-light-pagination.component.scss',
+  // `paginationData` may be mutated in place by the host, which OnPush would not see.
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
+export class NgxLightPaginationComponent implements DoCheck {
+  /** Theme color as `#rgb` or `#rrggbb`. Anything else falls back to black. */
+  @Input() color?: string;
+  @Input() paginationData?: Pagination;
+  /** How many page numbers to show at once. */
+  @Input({ transform: numberAttribute }) maxVisiblePages = 5;
+  /** Adds buttons that jump to the first and last page. */
+  @Input({ transform: booleanAttribute }) showFirstLast = false;
+  /** Shows the item range, e.g. "11–15 of 50". */
+  @Input({ transform: booleanAttribute }) showSummary = false;
+  /** Adds an "items per page" dropdown with these choices. */
+  @Input() pageSizeOptions?: readonly number[];
+  /** Blocks all controls, e.g. while the next page is loading. */
+  @Input({ transform: booleanAttribute }) disabled = false;
+  @Output() readonly onPageChange = new EventEmitter<PaginationEvent>();
+  /** Emits the new page size. The component also returns to page 1. */
+  @Output() readonly onPageSizeChange = new EventEmitter<number>();
 
-export class NgxLightPaginationComponent implements OnInit {
-  @Input() color: string;
-  @Input() paginationData: Pagination;
-  @Output() onPageChange = new EventEmitter();
-  paginatedPages: number[] = [];
-  // perPageOption: number[] = [];
-  // dropdownOpened = false;
-  differ: any;
-  invertColorString: string = '#fff';
+  pages: number[] = [];
+  totalPages = 0;
+  activePage = 1;
+  sizeOptions: number[] = [];
 
-  constructor(private elRef: ElementRef, private differs: KeyValueDiffers) {
-    this.differ = differs.find({}).create();
+  get themeColor(): string {
+    return isHexColor(this.color) ? this.color : '#000000';
   }
 
-  ngOnInit() {
-    if (this.color) {
-      this.invertColorString = this.invertColor(this.color, true);
-    }
-    // this.setOption(this.paginationData.perPageItem)
-    this.setPagination(this.paginationData)
+  get contrastColor(): string {
+    return getContrastColor(this.themeColor);
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['color']) {
-      if (this.color.length === 4 || this.color.length === 7) {
-        this.invertColorString = this.invertColor(this.color, true);
-      }
-    }
+  get summary(): string {
+    const { perPageItem = 0, totalItem = 0 } = this.paginationData ?? {};
+    const first = (this.activePage - 1) * perPageItem + 1;
+    const last = Math.min(this.activePage * perPageItem, totalItem);
+    return `${first}\u2013${last} of ${totalItem}`;
   }
 
-  ngDoCheck() {
-    let paginationChanges = this.differ.diff(this.paginationData);
-    if (paginationChanges) {
-      // this.setOption(this.paginationData.perPageItem)
-      this.setPagination(this.paginationData)
-    }
+  ngDoCheck(): void {
+    const data = this.paginationData;
+    this.totalPages = data ? getTotalPages(data.totalItem, data.perPageItem) : 0;
+    this.activePage = clampPage(data?.currentPage ?? 1, this.totalPages);
+    this.pages = getVisiblePages(this.activePage, this.totalPages, this.maxVisiblePages);
+    this.sizeOptions = this.getSizeOptions();
   }
 
-  setPagination(paginationData): void {
-    paginationData.paginationLength = Math.ceil(paginationData.totalItem / paginationData.perPageItem) > 5 ? 5 : Math.ceil(paginationData.totalItem / paginationData.perPageItem);
-    const pages = [paginationData.currentPage];
-    const pointer = Math.floor(paginationData.paginationLength / 2);
-    const totalPage = paginationData.totalPage === Math.ceil(paginationData.totalItem / paginationData.perPageItem) ? paginationData.totalPage : Math.ceil(paginationData.totalItem / paginationData.perPageItem);
-    let minBuffer, maxBuffer;
-    if (totalPage - paginationData.currentPage < pointer) {
-      minBuffer = (paginationData.paginationLength - 1) - (totalPage - paginationData.currentPage);
-      maxBuffer = totalPage - paginationData.currentPage;
-    } else if (totalPage - paginationData.currentPage >= pointer && paginationData.currentPage - 1 >= pointer) {
-      minBuffer = paginationData.paginationLength - 1 - pointer;
-      maxBuffer = paginationData.paginationLength - minBuffer - 1;
-    } else if (paginationData.currentPage - 1 < pointer) {
-      minBuffer = paginationData.currentPage - 1;
-      maxBuffer = paginationData.paginationLength - minBuffer - 1;
-    }
-
-    for (let i = paginationData.currentPage - minBuffer; i <= paginationData.currentPage + maxBuffer; i++) {
-      if (i > paginationData.currentPage && i <= paginationData.currentPage + maxBuffer) {
-        pages.push(i);
-      }
-      if (i > 0 && i < paginationData.currentPage && i >= paginationData.currentPage - minBuffer) {
-        pages.push(i);
-      }
-    }
-    this.paginatedPages = [...pages.sort((a, b) => { return a - b; })];
+  first(): void {
+    this.goTo(1, 'First Page');
   }
 
-  // setOption(perPageItem) {
-  //   this.perPageOption = [];
-  //   const firstIndex = perPageItem;
-  //   const secondIndex = perPageItem * 2;
-  //   const thirdIndex = perPageItem * 3;
-  //   if (firstIndex <= this.paginationData.totalItem) {
-  //     this.perPageOption.push(firstIndex)
-  //   }
-  //   if (secondIndex <= this.paginationData.totalItem) {
-  //     this.perPageOption.push(secondIndex)
-  //   }
-  //   if (thirdIndex <= this.paginationData.totalItem) {
-  //     this.perPageOption.push(thirdIndex)
-  //   }
-  // }
-
-  // hideDropdown() {
-  //   this.dropdownOpened = false;
-  //   setTimeout(e => {
-  //     const block = this.elRef.nativeElement.querySelector('.dropdown-list-show');
-  //     if (block) {
-  //       block.classList.remove('dropdown-list-show');
-  //       block.classList.add('dropdown-list');
-  //     }
-  //     const list = this.elRef.nativeElement.querySelector('.list-show');
-  //     if (list) {
-  //       list.classList.remove('list-show');
-  //       list.classList.add('list')
-  //     };
-  //   }, 0);
-  // }
-
-  // showDropDown() {
-  //   if (this.dropdownOpened === false) {
-  //     this.dropdownOpened = true;
-  //     const block = this.elRef.nativeElement.querySelector('.dropdown-list');
-  //     if (block) {
-  //       block.classList.remove('dropdown-list');
-  //       block.classList.add('dropdown-list-show');
-  //     }
-  //     const list = this.elRef.nativeElement.querySelector('.list');
-  //     if (list) {
-  //       list.classList.remove('list');
-  //       list.classList.add('list-show');
-  //     };
-  //   } else {
-  //     this.hideDropdown();
-  //   }
-  // }
-
-  invertColor(hex, bw) {
-    if (hex.indexOf('#') === 0) {
-      hex = hex.slice(1);
-    }
-    // convert 3-digit hex to 6-digits.
-    if (hex.length === 3) {
-      hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
-    }
-    if (hex.length !== 6) {
-      throw new Error('Invalid HEX color.');
-    }
-    let r: any = parseInt(hex.slice(0, 2), 16),
-      g: any = parseInt(hex.slice(2, 4), 16),
-      b: any = parseInt(hex.slice(4, 6), 16);
-    if (bw) {
-      return (r * 0.299 + g * 0.587 + b * 0.114) > 186
-        ? '#000000'
-        : '#FFFFFF';
-    }
-    // invert color components
-    r = (255 - r).toString(16);
-    g = (255 - g).toString(16);
-    b = (255 - b).toString(16);
-    // pad each with zeros and return
-    return '#' + this.padZero(r, null) + this.padZero(g, null) + this.padZero(b, null);
+  previous(): void {
+    this.goTo(this.activePage - 1, 'Previous Page');
   }
 
-  padZero(str, len) {
-    len = len || 2;
-    let zeros = new Array(len).join('0');
-    return (zeros + str).slice(-len);
+  next(): void {
+    this.goTo(this.activePage + 1, 'Next Page');
   }
 
+  last(): void {
+    this.goTo(this.totalPages, 'Last Page');
+  }
 
-  previous() {
-    if (this.paginationData.currentPage > 1) {
-      this.paginationData.currentPage = this.paginationData.currentPage - 1;
-      const event = {
-        type: 'Previous Page',
-        data: this.paginationData.currentPage
-      }
-      this.onPageChange.emit(event);
+  changePage(page: number): void {
+    this.goTo(page, 'Page Select');
+  }
+
+  changePageSize(value: string): void {
+    const data = this.paginationData;
+    const size = Number(value);
+    if (!data || this.disabled || !(size > 0) || size === data.perPageItem) {
+      return;
     }
-  }
-
-  next() {
-    if (this.paginationData.currentPage - this.paginationData.totalPage < 0) {
-      this.paginationData.currentPage = this.paginationData.currentPage + 1;
-      const event = {
-        type: 'Next Page',
-        data: this.paginationData.currentPage
-      }
-      this.onPageChange.emit(event);
+    data.perPageItem = size;
+    data.currentPage = 1;
+    if (data.totalPage !== undefined) {
+      data.totalPage = getTotalPages(data.totalItem, size);
     }
+    this.onPageSizeChange.emit(size);
   }
 
-  changePage(index) {
-    this.paginationData.currentPage = index;
-    const event = {
-      type: 'Page Select',
-      data: index
+  private goTo(page: number, type: PaginationEvent['type']): void {
+    const outOfRange = page < 1 || page > this.totalPages;
+    if (!this.paginationData || this.disabled || outOfRange || page === this.activePage) {
+      return;
     }
-    this.onPageChange.emit(event);
+    this.paginationData.currentPage = page;
+    this.activePage = page;
+    this.onPageChange.emit({ type, data: page });
   }
-  // perPageChange(item) {
-  //   this.paginationData.perPageItem = item;
-  //   this.paginationData.totalPage = Math.ceil(this.paginationData.totalItem / this.paginationData.perPageItem);
-  //   this.paginationData.currentPage = 1;
-  //   this.setOption(this.paginationData.perPageItem)
-  //   this.setPagination(this.paginationData)
-  // }
 
+  /** The configured sizes, plus the one in use so the dropdown never misreports it. */
+  private getSizeOptions(): number[] {
+    if (!this.pageSizeOptions?.length || !this.paginationData) {
+      return [];
+    }
+    const sizes = [...this.pageSizeOptions, this.paginationData.perPageItem];
+    return [...new Set(sizes.filter((size) => size > 0))].sort((a, b) => a - b);
+  }
 }

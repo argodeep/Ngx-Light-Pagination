@@ -1,30 +1,39 @@
 import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { NgxLightPaginationComponent, PaginationEvent } from 'ngx-light-pagination';
 
 @Component({
   selector: 'app-root',
+  imports: [FormsModule, NgxLightPaginationComponent],
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss']
+  styleUrl: './app.component.scss',
 })
 export class AppComponent {
-  themeColor: string = '#260F4A';
+  themeColor = '#260F4A';
   paginationMeta = {
     perPageItem: 5,
     totalItem: 50,
     currentPage: 3,
     totalPage: 10,
   };
-  paginationEvent: object = {};
+  paginationEvent?: PaginationEvent;
+  maxVisiblePages = 5;
+  showFirstLast = true;
+  showSummary = true;
+  disabled = false;
+  readonly pageSizeOptions = [5, 10, 20];
 
   logicHandler(): void {
-    if (this.paginationMeta.perPageItem > this.paginationMeta.totalItem) {
-      this.paginationMeta.perPageItem = this.paginationMeta.totalItem;
+    const meta = this.paginationMeta;
+    // A cleared input is null, which must not overwrite the page size.
+    if (meta.totalItem && meta.perPageItem > meta.totalItem) {
+      meta.perPageItem = meta.totalItem;
     }
-    this.paginationMeta.totalPage = Math.ceil(this.paginationMeta.totalItem / this.paginationMeta.perPageItem);
-    const value = Math.floor(Math.random() * Math.floor(this.paginationMeta.totalPage));
-    this.paginationMeta.currentPage = value === 0 ? 1 : value;
+    meta.totalPage = Math.ceil(meta.totalItem / meta.perPageItem) || 0;
+    meta.currentPage = 1;
   }
 
-  paginationEvents(event) {
+  paginationEvents(event: PaginationEvent): void {
     this.paginationEvent = event;
   }
 }

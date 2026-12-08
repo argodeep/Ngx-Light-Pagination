@@ -1,32 +1,27 @@
 {
   "name": "ngx-light-pagination",
-  "version": "1.0.9",
+  "version": "2.0.0",
   "author": "Arghyadeep Majumder",
-  "description": "This is a light weight pagination library built for angular 2+ versions. Less than 15 kb, No Dependencies.",
+  "description": "A lightweight, themeable pagination component for Angular.",
   "homepage": "https://github.com/argodeep/Ngx-Light-Pagination",
   "license": "MIT",
   "keywords": [
-    "Angular 8",
-    "Angular Pagination",
-    "Angular Light",
-    "Pagination Library",
-    "Angular",
-    "Light Pagination",
-    "Angular 2+",
-    "Angular Libarary",
-    "Theme Pagination"
+    "angular",
+    "pagination",
+    "paginator",
+    "standalone",
+    "angular-library"
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/argodeep/Ngx-Light-Pagination.git"
-  },
-  "scripts": {
-    "build": "ng build ngx-light-pagination",
-    "test": "ng test ngx-light-pagination",
-    "publish": "npm publish"
+    "url": "git+https://github.com/argodeep/Ngx-Light-Pagination.git"
   },
   "peerDependencies": {
-    "@angular/common": "^8.2.11",
-    "@angular/core": "^8.2.11"
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts"
   }
 }
