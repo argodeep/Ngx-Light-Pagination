@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1 - 2026-12-09
+
+- Updated the README with a screenshot, a server-side loading example and a full API reference. No code changes.
+
 ## 2.0.0 - 2026-12-09
 
 ### Breaking changes
