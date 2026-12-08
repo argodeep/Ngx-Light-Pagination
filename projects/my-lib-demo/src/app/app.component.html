@@ -1,43 +1,123 @@
-<div style="display: flex; justify-content: center">
-        <img src="assets/icon.png" height="128" alt="">
-</div>
-<h3>Ngx Light Pagination Demo</h3>
-<h5><span style="background-color: yellow">Less than 15 kb, No Dependencies</span></h5>
-<p>Total Item: <input type="number" min="1" [(ngModel)]="paginationMeta.totalItem" (input)="logicHandler()"></p>
-<p>Per Page Item: <input type="number" min="1" [max]="paginationMeta.totalItem" [(ngModel)]="paginationMeta.perPageItem"
-                (input)="logicHandler()"></p>
-<p>Total Page: {{paginationMeta.totalPage || 'N/A'}}</p>
-<p>Current Page: {{paginationMeta.currentPage}}</p>
-<ngx-light-pagination
+<header>
+  <img src="assets/icon.png" width="88" height="88" alt="">
+  <h1>Ngx Light Pagination</h1>
+  <p>A lightweight, themeable pagination component for Angular.</p>
+  <p class="version">Version 2 · Angular 22 · MIT</p>
+  <nav aria-label="Project links">
+    <a href="https://github.com/argodeep/Ngx-Light-Pagination">GitHub</a>
+    <a href="https://www.npmjs.com/package/ngx-light-pagination">npm</a>
+    <a href="https://github.com/argodeep/Ngx-Light-Pagination/blob/master/CHANGELOG.md">Changelog</a>
+  </nav>
+</header>
+
+<main>
+  <section>
+    <h2>Try it</h2>
+
+    <div class="preview">
+      <ngx-light-pagination
         [color]="themeColor"
         [paginationData]="paginationMeta"
         [maxVisiblePages]="maxVisiblePages"
         [showFirstLast]="showFirstLast"
         [showSummary]="showSummary"
-        [pageSizeOptions]="pageSizeOptions"
+        [pageSizeOptions]="showPageSize ? pageSizeOptions : undefined"
         [disabled]="disabled"
-        (onPageChange)="paginationEvents($event)"
-        (onPageSizeChange)="logicHandler()"></ngx-light-pagination>
-<p>Pagination Event Type: <span>{{paginationEvent?.type ?? 'N/A'}}</span></p>
-<p>Pagination Event Data: <span>{{paginationEvent?.data ?? 'N/A'}}</span></p>
-<p>Visible Pages: <input type="number" min="1" max="9" [(ngModel)]="maxVisiblePages"></p>
-<p>
-        <label><input type="checkbox" [(ngModel)]="showFirstLast"> First/Last</label>
-        <label><input type="checkbox" [(ngModel)]="showSummary"> Summary</label>
-        <label><input type="checkbox" [(ngModel)]="disabled"> Disabled</label>
-</p>
-<br>
-<p>Theme Color: <input type="text" placeholder="use #AA00FF format" [(ngModel)]="themeColor" maxlength="7"></p>
-<p><a href="https://www.color-hex.com/" target="_blank">Choose Color From Here</a></p>
-<br>
-<P><a style="background-color: lightblue; padding: 4px; text-decoration: none" href="https://www.npmjs.com/package/ngx-light-pagination/" target="_blank">See installation guide </a></P>
-<P><a style="background-color: lightyellow; padding: 4px; text-decoration: none" href="https://github.com/argodeep/Ngx-Light-Pagination/issues/new?assignees=argodeep&labels=documentation%2C+enhancement&template=feature_request.md&title=" target="_blank">Request feature here</a></P>
-<P><a style="background-color: lightgray; padding: 4px; text-decoration: none" href="https://github.com/argodeep/Ngx-Light-Pagination/issues/new?assignees=argodeep&labels=bug&template=bug_report.md&title=" target="_blank">Report bugs/issues here</a></P>
-<div style="margin: 15px 0px 0px; font-family: 'Courier New', Courier, monospace;">
-        <p>Icons made by
-                <a href="https://www.flaticon.com/authors/roundicons" title="Roundicons" style="margin: 0 4px">
-                        Roundicons </a>
-                from
-                <a href="https://www.flaticon.com/" title="Flaticon" style="margin: 0 4px"> www.flaticon.com</a>
-        </p>
-</div>
+        [style.--nlp-radius]="rounded ? '50%' : null"
+        (onPageChange)="onPage($event)"
+        (onPageSizeChange)="onPageSize($event)"
+      />
+      @if (!totalPages) {
+        <p>Nothing to paginate.</p>
+      }
+    </div>
+    <p class="event" aria-live="polite"><code>{{ paginationEvent }}</code></p>
+
+    <div class="controls">
+      <label>
+        Total items
+        <input type="number" min="0" [(ngModel)]="paginationMeta.totalItem" (input)="resetPage()">
+      </label>
+      <label>
+        Visible pages
+        <input type="number" min="1" max="9" [(ngModel)]="maxVisiblePages">
+      </label>
+      <label>
+        Theme color
+        <input type="text" maxlength="7" placeholder="#AA00FF" [(ngModel)]="themeColor">
+      </label>
+      <div class="swatches">
+        @for (color of swatches; track color) {
+          <button
+            type="button"
+            [style.background-color]="color"
+            [attr.aria-label]="'Use color ' + color"
+            [attr.aria-pressed]="color === themeColor"
+            (click)="themeColor = color"
+          ></button>
+        }
+      </div>
+    </div>
+
+    <div class="toggles">
+      <label><input type="checkbox" [(ngModel)]="showFirstLast"> First and last</label>
+      <label><input type="checkbox" [(ngModel)]="showSummary"> Summary</label>
+      <label><input type="checkbox" [(ngModel)]="showPageSize"> Page size</label>
+      <label><input type="checkbox" [(ngModel)]="rounded"> Round buttons</label>
+      <label><input type="checkbox" [(ngModel)]="disabled"> Disabled</label>
+    </div>
+
+    <pre><code>{{ snippet }}</code></pre>
+  </section>
+
+  <section>
+    <h2>Install</h2>
+    <pre><code>npm install ngx-light-pagination</code></pre>
+    <p>For Angular 8, install <code>ngx-light-pagination&#64;1</code>.</p>
+    <pre><code>import &#123; NgxLightPaginationComponent, Pagination &#125; from 'ngx-light-pagination';
+
+// in your component
+imports: [NgxLightPaginationComponent]
+
+paginationMeta: Pagination = &#123; perPageItem: 10, totalItem: 195, currentPage: 1 &#125;;</code></pre>
+  </section>
+
+  <section>
+    <h2>API</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>paginationData</code></td><td>Items per page, total items and current page.</td></tr>
+          <tr><td><code>color</code></td><td>Theme color as <code>#rgb</code> or <code>#rrggbb</code>.</td></tr>
+          <tr><td><code>maxVisiblePages</code></td><td>Page numbers shown at once. Default 5.</td></tr>
+          <tr><td><code>showFirstLast</code></td><td>Adds first and last page buttons.</td></tr>
+          <tr><td><code>showSummary</code></td><td>Shows the item range.</td></tr>
+          <tr><td><code>pageSizeOptions</code></td><td>Adds an items per page dropdown.</td></tr>
+          <tr><td><code>disabled</code></td><td>Blocks all controls.</td></tr>
+          <tr><td><code>onPageChange</code></td><td>Emits the event type and page number.</td></tr>
+          <tr><td><code>onPageSizeChange</code></td><td>Emits the new page size and returns to page 1.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Restyle with <code>--nlp-size</code>, <code>--nlp-radius</code>, <code>--nlp-font-size</code>
+      and <code>--nlp-font-family</code>.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <p>
+    <a href="https://github.com/argodeep/Ngx-Light-Pagination/issues/new?template=bug_report.md">Report a bug</a>
+    ·
+    <a href="https://github.com/argodeep/Ngx-Light-Pagination/issues/new?template=feature_request.md">Request a feature</a>
+  </p>
+  <p>
+    Built by Arghyadeep Majumder. Icons by
+    <a href="https://www.flaticon.com/authors/roundicons">Roundicons</a> from
+    <a href="https://www.flaticon.com/">Flaticon</a>.
+  </p>
+</footer>
