@@ -4,28 +4,19 @@
 
 A lightweight, themeable pagination component for Angular, with no dependencies beyond Angular itself.
 
-## Compatibility
+**[Live demo](https://argodeep.github.io/Ngx-Light-Pagination/)**
 
-| ngx-light-pagination | Angular |
-| -------------------- | ------- |
-| 2.x                  | 22      |
-| 1.x                  | 8       |
+![Pagination with item summary, first and last buttons and page size dropdown](https://raw.githubusercontent.com/argodeep/Ngx-Light-Pagination/master/ngx-light-pagination-features.png)
 
 ## Features
 
 - Previous, next and page select events.
 - Shows up to five pages around the current one, or as many as you choose.
 - Optional first/last buttons, item range summary and page size dropdown.
-- Restyle with CSS custom properties.
 - Black or white contrast color chosen automatically from your theme color.
+- Restyle with CSS custom properties.
 - Standalone component, with an `NgModule` for module-based apps.
 - Keyboard and screen reader friendly.
-
-## Demo
-
-![ngx-light-pagination-banner](https://raw.githubusercontent.com/argodeep/Ngx-Light-Pagination/master/ngx-light-pagination.png)
-
-### [View Demo](https://argodeep.github.io/Ngx-Light-Pagination/)
 
 ## Install
 
@@ -33,7 +24,14 @@ A lightweight, themeable pagination component for Angular, with no dependencies 
 npm install ngx-light-pagination
 ```
 
-## Usage
+| ngx-light-pagination | Angular |
+| -------------------- | ------- |
+| 2.x                  | 22      |
+| 1.x                  | 8       |
+
+For Angular 8, install `ngx-light-pagination@1`.
+
+## Quick start
 
 ```ts
 import { Component } from '@angular/core';
@@ -46,51 +44,139 @@ import { NgxLightPaginationComponent, Pagination, PaginationEvent } from 'ngx-li
     <ngx-light-pagination
       color="#260F4A"
       [paginationData]="paginationMeta"
-      (onPageChange)="paginationEvents($event)"
+      (onPageChange)="onPageChange($event)"
     />
   `,
 })
 export class ListComponent {
-  paginationMeta: Pagination = { perPageItem: 5, totalItem: 50, currentPage: 3 };
+  paginationMeta: Pagination = { perPageItem: 10, totalItem: 195, currentPage: 1 };
 
-  paginationEvents(event: PaginationEvent) {
-    // e.g. { type: 'Next Page', data: 4 }
+  onPageChange(event: PaginationEvent) {
+    console.log(event.type, event.data); // e.g. 'Next Page' 2
   }
 }
 ```
 
 Module-based apps can add `NgxLightPaginationModule` to `imports` instead.
 
+## Loading data from a server
+
+This example needs `HttpClient`.
+
+```ts
+import { HttpClient } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { NgxLightPaginationComponent, Pagination } from 'ngx-light-pagination';
+import { finalize } from 'rxjs';
+
+interface User {
+  id: number;
+  name: string;
+}
+
+@Component({
+  selector: 'app-users',
+  imports: [NgxLightPaginationComponent],
+  template: `
+    <ul>
+      @for (user of users(); track user.id) {
+        <li>{{ user.name }}</li>
+      }
+    </ul>
+
+    <ngx-light-pagination
+      showSummary
+      [paginationData]="meta()"
+      [pageSizeOptions]="[10, 20, 50]"
+      [disabled]="loading()"
+      (onPageChange)="load()"
+      (onPageSizeChange)="load()"
+    />
+  `,
+})
+export class UsersComponent {
+  private readonly http = inject(HttpClient);
+  readonly users = signal<User[]>([]);
+  readonly loading = signal(false);
+  readonly meta = signal<Pagination>({ perPageItem: 10, totalItem: 0, currentPage: 1 });
+
+  constructor() {
+    this.load();
+  }
+
+  load() {
+    // The component has already updated currentPage and perPageItem.
+    const { currentPage, perPageItem } = this.meta();
+    this.loading.set(true);
+    this.http
+      .get<{ items: User[]; total: number }>('/api/users', {
+        params: { page: currentPage, limit: perPageItem },
+      })
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe(({ items, total }) => {
+        this.users.set(items);
+        this.meta.update((meta) => ({ ...meta, totalItem: total }));
+      });
+  }
+}
+```
+
 ## API
 
-| Binding          | Description                                                                        |
-| ---------------- | ---------------------------------------------------------------------------------- |
-| `color`          | Theme color as `#rgb` or `#rrggbb`. Defaults to black.                             |
-| `paginationData` | `{ perPageItem, totalItem, currentPage }`. The component updates `currentPage`.    |
-| `onPageChange`   | Emits `{ type, data }`: `'First Page'`, `'Previous Page'`, `'Next Page'`, `'Last Page'` or `'Page Select'`, plus the page number. |
-| `maxVisiblePages` | Page numbers shown at once. Defaults to 5. |
-| `showFirstLast`  | Adds first and last page buttons. |
-| `showSummary`    | Shows the item range, e.g. `11–15 of 50`. |
-| `pageSizeOptions` | Adds an items per page dropdown, e.g. `[10, 20, 50]`. |
-| `onPageSizeChange` | Emits the new page size. The component sets `perPageItem` and returns to page 1; `onPageChange` does not fire, so reload your data here too. |
-| `disabled`       | Blocks all controls, e.g. while loading. |
+### Inputs
 
-The page count is calculated from `totalItem` and `perPageItem`, so `totalPage` is optional.
+| Input             | Type                | Default | Description |
+| ----------------- | ------------------- | ------- | ----------- |
+| `paginationData`  | `Pagination`        |         | The data to paginate. Nothing is shown until there is at least one page. |
+| `color`           | `string`            | black   | Theme color as `#rgb` or `#rrggbb`. Other values fall back to black. |
+| `maxVisiblePages` | `number`            | `5`     | Page numbers shown at once. |
+| `showFirstLast`   | `boolean`           | `false` | Adds first and last page buttons. |
+| `showSummary`     | `boolean`           | `false` | Shows the item range, e.g. `11–20 of 195`. |
+| `pageSizeOptions` | `readonly number[]` |         | Adds an items per page dropdown. The size in use is always listed. |
+| `disabled`        | `boolean`           | `false` | Blocks all controls, e.g. while loading. |
+
+### Outputs
+
+| Output             | Emits             | When |
+| ------------------ | ----------------- | ---- |
+| `onPageChange`     | `PaginationEvent` | The user moves to another page. |
+| `onPageSizeChange` | `number`          | The user picks another page size. The component sets `perPageItem` and returns to page 1. `onPageChange` does not fire, so reload your data here too. |
+
+### Types
+
+```ts
+interface Pagination {
+  perPageItem: number;
+  totalItem: number;
+  currentPage: number; // updated by the component
+  totalPage?: number; // optional: the page count is calculated for you
+}
+
+interface PaginationEvent {
+  type: 'First Page' | 'Previous Page' | 'Next Page' | 'Last Page' | 'Page Select';
+  data: number; // the new page number
+}
+```
 
 ## Styling
+
+| Property            | Default                    | Controls |
+| ------------------- | -------------------------- | -------- |
+| `--nlp-size`        | `24px`                     | Size of the page buttons. |
+| `--nlp-radius`      | `4px`                      | Corner rounding. |
+| `--nlp-font-size`   | `14px`                     | Text size. |
+| `--nlp-font-family` | `'Montserrat', sans-serif` | Font. The component does not load Montserrat itself. |
 
 ```css
 ngx-light-pagination {
   --nlp-size: 32px;
   --nlp-radius: 50%;
-  --nlp-font-size: 13px;
-  --nlp-font-family: system-ui, sans-serif;
 }
 ```
 
 ## Upgrading from 1.x
 
-- Angular 22 is required. Stay on `ngx-light-pagination@1` for older versions.
+- Angular 22 is required.
 - The controls are now `<button>` elements inside a `<nav>`. Update any custom CSS or tests that target the old `div`s.
 - `paginationData.paginationLength` is no longer written.
 - Selecting the current page no longer emits `onPageChange`.
@@ -106,12 +192,24 @@ npm test         # library unit tests
 npm run build    # library into dist/, demo into docs/
 ```
 
-To release, update the version in `projects/ngx-light-pagination/package.json` and `CHANGELOG.md`, merge to `master`, then publish a GitHub release tagged `v<version>`. The publish workflow sends it to npm.
+GitHub Pages serves `docs/`, so commit the rebuilt folder when you change the demo.
+
+### Releasing
+
+1. Update the version in `projects/ngx-light-pagination/package.json` and add it to `CHANGELOG.md`.
+2. Merge to `master`.
+3. Publish a GitHub release tagged `v<version>`.
+
+The [publish workflow](.github/workflows/publish.yml) sends it to npm using trusted publishing, so no token is needed. To retry a failed publish, run the workflow manually from `master`.
 
 ## Changelog
 
 See [CHANGELOG.md](https://github.com/argodeep/Ngx-Light-Pagination/blob/master/CHANGELOG.md).
 
-## Further help
+## Help
 
-To get more help [Open Issue](https://github.com/argodeep/Ngx-Light-Pagination/issues/new/choose).
+[Open an issue](https://github.com/argodeep/Ngx-Light-Pagination/issues/new/choose).
+
+## License
+
+[MIT](https://github.com/argodeep/Ngx-Light-Pagination/blob/master/LICENSE.md)
